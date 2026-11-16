@@ -49,7 +49,13 @@ class FakeExecutionContext:
     def set_variable(self, name: str, value: int | str) -> None:
         self.variables[name] = value
 
-    def execute_action(self, name: str, args: tuple[int | str, ...]) -> None:
+    def execute_action(
+        self,
+        name: str,
+        args: tuple[int | str, ...],
+        line: int,
+        column: int,
+    ) -> None:
         self.action_calls.append((name, args))
 
     def resolve_label(self, name: str) -> int:

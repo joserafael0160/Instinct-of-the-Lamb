@@ -19,7 +19,13 @@ class ExecutionContext(EvaluationContext, Protocol):
         """Asigna una variable."""
         ...
 
-    def execute_action(self, name: str, args: tuple[int | str, ...]) -> None:
+    def execute_action(
+        self,
+        name: str,
+        args: tuple[int | str, ...],
+        line: int,
+        column: int,
+    ) -> None:
         """Ejecuta una acción del mundo con sus argumentos ya evaluados."""
         ...
 

@@ -33,7 +33,7 @@ class Action(Instruction):
 
     def execute(self, context: ExecutionContext) -> int | None:
         evaluated = tuple(arg.evaluate(context) for arg in self.args)
-        context.execute_action(self.NAME, evaluated)
+        context.execute_action(self.NAME, evaluated, self.line, self.column)
         return None
 
 
