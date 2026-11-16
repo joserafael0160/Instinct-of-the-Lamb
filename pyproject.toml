@@ -49,6 +49,9 @@ exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
+    "\\.\\.\\.",                       # métodos abstractos con ...
+    "class .*\\(Protocol\\)",         # clases Protocol
+    "@abstractmethod",
 ]
 fail_under = 90
 
