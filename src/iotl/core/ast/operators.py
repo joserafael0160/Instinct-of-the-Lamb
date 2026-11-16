@@ -162,9 +162,7 @@ def _eval_order(
 ) -> int:
     _require_same_type(left, right, op, line, column)
     if not isinstance(left, int) or not isinstance(right, int):
-        raise InstinctRuntimeError(
-            f"El operador '{op}' solo admite enteros", line, column
-        )
+        raise InstinctRuntimeError(f"El operador '{op}' solo admite enteros", line, column)
     return 1 if predicate(left, right) else 0
 
 
