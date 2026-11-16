@@ -1,15 +1,10 @@
-"""Catálogos extensibles del lenguaje Instinct.
-
-Los catálogos desacoplan el parser del vocabulario concreto. Añadir una
-percepción, constante o función nueva es registrar una entrada, no tocar
-el parser ni el AST.
-"""
+"""Catálogos extensibles del lenguaje Instinct."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from iotl.core.catalogs.actions import ActionCatalog
+from iotl.core.catalogs.actions import ActionCatalog, register_base_actions
 from iotl.core.catalogs.constants import ConstantCatalog
 from iotl.core.catalogs.functions import FunctionCatalog
 from iotl.core.catalogs.perceptions import BASE_PERCEPTIONS, PerceptionCatalog
@@ -42,7 +37,8 @@ def build_base_catalogs() -> Catalogs:
     functions.register("see", arity=2)
     functions.register("name", arity=2)
 
-    actions = ActionCatalog()  # se puebla en la Fase 5
+    actions = ActionCatalog()
+    register_base_actions(actions)
 
     return Catalogs(
         actions=actions,

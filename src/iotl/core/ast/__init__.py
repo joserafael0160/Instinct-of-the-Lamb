@@ -2,6 +2,23 @@
 
 from iotl.core.ast.accessors import Constant, FunctionCall, Perception, Variable
 from iotl.core.ast.base import EvaluationContext, Expression
+from iotl.core.ast.body import Body
+from iotl.core.ast.instructions import (
+    Action,
+    Assign,
+    Attack,
+    Consume,
+    ExecutionContext,
+    Goto,
+    IfGoto,
+    Instruction,
+    Label,
+    Move,
+    Reproduce,
+    Roar,
+    Say,
+    Wait,
+)
 from iotl.core.ast.literals import Number, Text
 from iotl.core.ast.operators import (
     Add,
@@ -27,23 +44,34 @@ from iotl.core.ast.operators import (
 )
 
 __all__ = [
+    "Action",
     "Add",
     "And",
     "Arithmetic",
+    "Assign",
+    "Attack",
     "BinaryExpression",
+    "Body",
     "Comparison",
     "Constant",
+    "Consume",
     "Div",
     "Equal",
     "EvaluationContext",
+    "ExecutionContext",
     "Expression",
     "FunctionCall",
+    "Goto",
     "Greater",
     "GreaterEqual",
+    "IfGoto",
+    "Instruction",
+    "Label",
     "Less",
     "LessEqual",
     "Logical",
     "Mod",
+    "Move",
     "Mul",
     "Negate",
     "Not",
@@ -51,8 +79,12 @@ __all__ = [
     "Number",
     "Or",
     "Perception",
+    "Reproduce",
+    "Roar",
+    "Say",
     "Sub",
     "Text",
     "UnaryExpression",
     "Variable",
+    "Wait",
 ]

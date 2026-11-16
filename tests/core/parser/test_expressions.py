@@ -165,3 +165,13 @@ class TestErrors:
     def test_trailing_token_raises(self, parse_expr: Callable[[str], Expression]) -> None:
         with pytest.raises(ParseError, match="Token inesperado"):
             parse_expr("1 2")
+
+
+class TestErrorPaths:
+    def test_negate_at_eof_raises(self, parse_expr: Callable[[str], Expression]) -> None:
+        with pytest.raises(ParseError):
+            parse_expr("-")
+
+    def test_not_at_eof_raises(self, parse_expr: Callable[[str], Expression]) -> None:
+        with pytest.raises(ParseError):
+            parse_expr("not")
