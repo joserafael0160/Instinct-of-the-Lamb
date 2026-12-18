@@ -9,8 +9,8 @@ Reglas del enunciado (sección 2.4 + 3.4):
 - consume además cura heal.
 - move: avanza hasta speed casillas, se detiene antes de casilla no pisable.
 - reproduce: requiere target solo terreno y madre con > health.
-- roar/say: registran en el log.
-- wait: no-op aquí; el sueño lo maneja el Interpreter.
+- roar/say: registran en el log (y roar en el buffer de rugidos del tick).
+- wait: valida entero; el sueño lo maneja el Interpreter.
 """
 
 from __future__ import annotations
@@ -51,10 +51,9 @@ def apply_attack(
     damage = _validate_int(damage, "damage", line, column)
 
     if dx == 0 and dy == 0:
-        # Apunta al terreno bajo sí misma
         own_cell = world.get_cell(actor.x, actor.y)
         if own_cell is not None:
-            own_cell.terrain.reserve -= damage
+            own_cell.terrain.reserve = max(0, own_cell.terrain.reserve - damage)
         return
 
     tx, ty = actor.x + dx, actor.y + dy
@@ -77,7 +76,7 @@ def apply_attack(
             world.add_log(f"{actor.name} destruyó {cell.object.name}")
             cell.remove_object()
     else:
-        cell.terrain.reserve -= damage
+        cell.terrain.reserve = max(0, cell.terrain.reserve - damage)
 
 
 def apply_consume(
@@ -97,7 +96,7 @@ def apply_consume(
     if dx == 0 and dy == 0:
         own_cell = world.get_cell(actor.x, actor.y)
         if own_cell is not None:
-            own_cell.terrain.reserve -= damage
+            own_cell.terrain.reserve = max(0, own_cell.terrain.reserve - damage)
         actor.health += heal
         return
 
@@ -110,13 +109,17 @@ def apply_consume(
     if cell.creature is not None:
         cell.creature.health -= damage
         if cell.creature.health <= 0:
+            world.add_log(
+                f"{actor.name} ({actor.x},{actor.y}) consumió a {cell.creature.name} ({tx},{ty})"
+            )
             world.remove_creature(cell.creature)
     elif cell.object is not None:
         cell.object.reserve -= damage
         if cell.object.is_depleted():
+            world.add_log(f"{actor.name} agotó {cell.object.name}")
             cell.remove_object()
     else:
-        cell.terrain.reserve -= damage
+        cell.terrain.reserve = max(0, cell.terrain.reserve - damage)
 
     actor.health += heal
 
@@ -167,8 +170,8 @@ def apply_reproduce(
     dx, dy = _validate_direction(dx, dy, line, column)
     health = _validate_int(health, "health", line, column)
 
-    if actor.health <= health:
-        return  # madre con poca vida: aborto natural
+    if health <= 0 or actor.health <= health:
+        return  # aborto natural
 
     tx, ty = actor.x + dx, actor.y + dy
     if not world.in_bounds(tx, ty):
@@ -196,6 +199,8 @@ def apply_roar(
     line: int,
     column: int,
 ) -> None:
+    text = str(value)
+    world.record_roar(actor.x, actor.y, text)
     world.add_log(f"{actor.name} rugió: {value!r}")
 
 
@@ -216,5 +221,4 @@ def apply_wait(
     line: int,
     column: int,
 ) -> None:
-    # El sueño lo maneja el Interpreter; aquí no hay efecto.
-    return
+    _validate_int(n, "n", line, column)

@@ -1,15 +1,3 @@
-"""Parser de la cabecera de una especie Instinct.
-
-Formato (sección 2.2 del enunciado):
-    creature Name
-    faction Name
-    health N        (N > 0)
-    vision N        (N >= 1)
-    lifespan N      (N > 0)
-
-Las 5 claves son obligatorias. Pueden aparecer en cualquier orden.
-"""
-
 from __future__ import annotations
 
 from iotl.core.ast.species import Header
@@ -35,6 +23,7 @@ class HeaderParser:
         self.cursor = cursor
         self.values: dict[str, str | int] = {}
         self.first_token = cursor.current()
+        self.first_key: str | None = None
 
     def parse(self) -> Header:
         """Parsea la cabecera completa. Lanza ParseError si falta algo."""
@@ -42,6 +31,7 @@ class HeaderParser:
             self._parse_header_line()
 
         self._validate_all_keys_present()
+        self._validate_creature_first()
         return self._build_header()
 
     # --- Navegación ---
@@ -56,6 +46,9 @@ class HeaderParser:
         key_token = self.cursor.advance()
         key = str(key_token.value)
 
+        if self.first_key is None:
+            self.first_key = key
+
         if key in self.values:
             raise ParseError(
                 f"Clave de cabecera duplicada: '{key}'",
@@ -64,7 +57,7 @@ class HeaderParser:
             )
 
         value_token = self.cursor.current()
-        if key == "creature" or key == "faction":
+        if key in ("creature", "faction"):
             if value_token.type != TokenType.IDENTIFIER:
                 raise ParseError(
                     f"'{key}' espera un identificador, se encontró {value_token.type.name}",
@@ -98,6 +91,14 @@ class HeaderParser:
                 f"Faltan claves de cabecera: {sorted(missing)}",
                 token.line,
                 token.column,
+            )
+
+    def _validate_creature_first(self) -> None:
+        if self.first_key != "creature":
+            raise ParseError(
+                "La primera línea de la cabecera debe ser 'creature Name'",
+                self.first_token.line,
+                self.first_token.column,
             )
 
     def _build_header(self) -> Header:

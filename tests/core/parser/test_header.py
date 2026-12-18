@@ -33,9 +33,9 @@ class TestValidHeaders:
         assert header.vision == 6
         assert header.lifespan == 400
 
-    def test_any_order(self, parse_header: Callable[[str], Header]) -> None:
+    def test_any_order_after_creature(self, parse_header: Callable[[str], Header]) -> None:
         header = parse_header(
-            "vision 5\ncreature Foo\nlifespan 100\nhealth 50\nfaction bar\n\nstart:\n"
+            "creature Foo\nvision 5\nlifespan 100\nhealth 50\nfaction bar\n\nstart:\n"
         )
         assert header.creature == "Foo"
         assert header.health == 50
@@ -57,6 +57,10 @@ class TestMissingKeys:
     ) -> None:
         with pytest.raises(ParseError, match=missing):
             parse_header(source)
+
+    def test_creature_not_first_raises(self, parse_header: Callable[[str], Header]) -> None:
+        with pytest.raises(ParseError, match="primera línea"):
+            parse_header("vision 5\ncreature Foo\nlifespan 100\nhealth 50\nfaction bar\nstart:\n")
 
 
 class TestDuplicates:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from iotl.core.ast.instructions.actions import Action, Wait
 from iotl.core.ast.instructions.base import ExecutionContext
 from iotl.core.ast.species import Species
+from iotl.core.errors import InstinctRuntimeError
 from iotl.core.runtime.creature import CreatureState
 
 
@@ -39,7 +40,6 @@ class Interpreter:
           * Alcanzar el final del cuerpo (el próximo turno arranca en start).
         - wait(n) duerme (n - 1) turnos adicionales.
         """
-        # Dormida por wait(n) de un turno anterior
         if creature.sleep_counter > 0:
             creature.sleep_counter -= 1
             return
@@ -48,12 +48,23 @@ class Interpreter:
         body_len = len(self.species.body.instructions)
 
         while lines_executed < self.MAX_LINES_PER_TURN:
-            # Al final del cuerpo: en el próximo turno arranca en start
             if creature.pc >= body_len:
                 creature.pc = self.species.body.labels["start"]
                 continue
 
             instr = self.species.body.instructions[creature.pc]
+
+            if isinstance(instr, Wait):
+                n = instr.args[0].evaluate(ctx)
+                ctx.execute_action(instr.NAME, (n,), instr.line, instr.column)
+                if not isinstance(n, int):
+                    raise InstinctRuntimeError(
+                        "wait() requiere un entero", instr.line, instr.column
+                    )
+                creature.sleep_counter = max(0, n - 1)
+                creature.pc += 1
+                break
+
             next_pc = instr.execute(ctx)
             lines_executed += 1
 
@@ -62,11 +73,5 @@ class Interpreter:
             else:
                 creature.pc += 1
 
-            # Fin de turno: la instrucción es una acción que consume turno
             if isinstance(instr, Action) and instr.CONSUMES_TURN:
-                # wait(n) programa (n - 1) turnos dormidos adicionales
-                if isinstance(instr, Wait):
-                    n = instr.args[0].evaluate(ctx)
-                    if isinstance(n, int):
-                        creature.sleep_counter = max(0, n - 1)
                 break

@@ -44,6 +44,10 @@ class Perception(Expression):
                 self.line,
                 self.column,
             ) from e
+        except InstinctRuntimeError as e:
+            if e.line == 0:
+                raise InstinctRuntimeError(e.message, self.line, self.column) from e
+            raise
 
 
 @dataclass(frozen=True)
@@ -84,3 +88,7 @@ class FunctionCall(Expression):
                 self.line,
                 self.column,
             ) from e
+        except InstinctRuntimeError as e:
+            if e.line == 0:
+                raise InstinctRuntimeError(e.message, self.line, self.column) from e
+            raise

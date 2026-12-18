@@ -2,27 +2,48 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from iotl.core.ast.species import Species
 from iotl.core.world.cell import Cell
 from iotl.core.world.entities import Creature, Terrain, WorldObject
 
 
+@dataclass(frozen=True, slots=True)
+class RoarEvent:
+    """Rugido emitido por una criatura durante un tick."""
+
+    x: int
+    y: int
+    text: str
+
+
 class World:
     """Mundo simulado: grilla de celdas + estado global."""
 
-    def __init__(self, width: int, height: int, default_terrain: Terrain) -> None:
+    def __init__(
+        self,
+        width: int,
+        height: int,
+        default_terrain: Terrain,
+        seed: int | None = None,
+    ) -> None:
         if width <= 0 or height <= 0:
             raise ValueError(f"Dimensiones inválidas: {width}x{height}")
         self.width = width
         self.height = height
+        self.seed = seed
+        self.rng = random.Random(seed)
         self.cells: list[list[Cell]] = [
             [Cell(_clone_terrain(default_terrain, x, y)) for x in range(width)]
             for y in range(height)
         ]
         self.tick = 0
         self.log: list[str] = []
+        self.current_roars: list[RoarEvent] = []
+        self.previous_roars: list[RoarEvent] = []
 
     # --- Acceso a celdas ---
 
@@ -72,7 +93,6 @@ class World:
             health=health,
             age=0,
         )
-        # Inicializar PC al start
         creature.interpreter.reset(creature.state)  # type: ignore[union-attr]
         self.place_creature(creature)
         return creature
@@ -90,6 +110,17 @@ class World:
 
     def total_creatures(self) -> int:
         return sum(1 for _ in self.creatures())
+
+    # --- Rugidos ---
+
+    def record_roar(self, x: int, y: int, text: str) -> None:
+        """Registra un rugido del tick actual (legible en el tick siguiente)."""
+        self.current_roars.append(RoarEvent(x=x, y=y, text=text))
+
+    def advance_roars(self) -> None:
+        """Pasa los rugidos del tick actual a previous_roars y limpia el buffer."""
+        self.previous_roars = self.current_roars
+        self.current_roars = []
 
     # --- Log ---
 
